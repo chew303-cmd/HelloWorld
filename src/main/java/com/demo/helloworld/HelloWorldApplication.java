@@ -160,6 +160,6 @@ class UserController {
 class HelloAPI {
     @GetMapping("/hello")
     public String hello() {
-        return "我成功了，测试 git diff 命令";
+        return "我成功了 - 来自 main 分支";
     }
 }
