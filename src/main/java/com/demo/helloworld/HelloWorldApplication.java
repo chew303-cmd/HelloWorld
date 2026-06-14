@@ -162,4 +162,8 @@ class HelloAPI {
     public String hello() {
         return "我成功了 - 来自 my-feature 分支";
     }
+    @GetMapping("/info")
+    public String info() {
+        return "这是 my-feature 分支上的新接口";
+    }
 }
