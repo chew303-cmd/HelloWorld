@@ -1,0 +1,46 @@
+warning: in the working copy of 'pom.xml', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/pom.xml b/pom.xml[m
+[1mindex 520f049..e50f7d6 100644[m
+[1m--- a/pom.xml[m
+[1m+++ b/pom.xml[m
+[36m@@ -20,10 +20,6 @@[m
+             <groupId>org.springframework.boot</groupId>[m
+             <artifactId>spring-boot-starter-web</artifactId>[m
+         </dependency>[m
+[31m-        <dependency>[m
+[31m-            <groupId>org.apache.commons</groupId>[m
+[31m-            <artifactId>commons-pool2</artifactId>[m
+[31m-        </dependency>[m
+ [m
+         <!-- JdbcTemplate 依赖 -->[m
+         <dependency>[m
+[36m@@ -31,11 +27,6 @@[m
+             <artifactId>spring-boot-starter-jdbc</artifactId>[m
+         </dependency>[m
+ [m
+[31m-        <dependency>[m
+[31m-            <groupId>com.fasterxml.jackson.core</groupId>[m
+[31m-            <artifactId>jackson-databind</artifactId>[m
+[31m-        </dependency>[m
+[31m-[m
+         <dependency>[m
+             <groupId>mysql</groupId>[m
+             <artifactId>mysql-connector-java</artifactId>[m
+[36m@@ -48,6 +39,17 @@[m
+             <artifactId>spring-boot-starter-data-redis</artifactId>[m
+         </dependency>[m
+ [m
+[32m+[m[32m        <!-- Jackson 依赖（Redis 序列化需要） -->[m
+[32m+[m[32m        <dependency>[m
+[32m+[m[32m            <groupId>com.fasterxml.jackson.core</groupId>[m
+[32m+[m[32m            <artifactId>jackson-databind</artifactId>[m
+[32m+[m[32m        </dependency>[m
+[32m+[m
+[32m+[m[32m        <dependency>[m
+[32m+[m[32m            <groupId>org.apache.commons</groupId>[m
+[32m+[m[32m            <artifactId>commons-pool2</artifactId>[m
+[32m+[m[32m        </dependency>[m
+[32m+[m
+         <dependency>[m
+             <groupId>org.springframework.boot</groupId>[m
+             <artifactId>spring-boot-starter-test</artifactId>[m

@@ -1,0 +1,109 @@
+warning: in the working copy of 'pom.xml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main/resources/application.properties', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/pom.xml b/pom.xml[m
+[1mindex 520f049..e50f7d6 100644[m
+[1m--- a/pom.xml[m
+[1m+++ b/pom.xml[m
+[36m@@ -20,10 +20,6 @@[m
+             <groupId>org.springframework.boot</groupId>[m
+             <artifactId>spring-boot-starter-web</artifactId>[m
+         </dependency>[m
+[31m-        <dependency>[m
+[31m-            <groupId>org.apache.commons</groupId>[m
+[31m-            <artifactId>commons-pool2</artifactId>[m
+[31m-        </dependency>[m
+ [m
+         <!-- JdbcTemplate 依赖 -->[m
+         <dependency>[m
+[36m@@ -31,11 +27,6 @@[m
+             <artifactId>spring-boot-starter-jdbc</artifactId>[m
+         </dependency>[m
+ [m
+[31m-        <dependency>[m
+[31m-            <groupId>com.fasterxml.jackson.core</groupId>[m
+[31m-            <artifactId>jackson-databind</artifactId>[m
+[31m-        </dependency>[m
+[31m-[m
+         <dependency>[m
+             <groupId>mysql</groupId>[m
+             <artifactId>mysql-connector-java</artifactId>[m
+[36m@@ -48,6 +39,17 @@[m
+             <artifactId>spring-boot-starter-data-redis</artifactId>[m
+         </dependency>[m
+ [m
+[32m+[m[32m        <!-- Jackson 依赖（Redis 序列化需要） -->[m
+[32m+[m[32m        <dependency>[m
+[32m+[m[32m            <groupId>com.fasterxml.jackson.core</groupId>[m
+[32m+[m[32m            <artifactId>jackson-databind</artifactId>[m
+[32m+[m[32m        </dependency>[m
+[32m+[m
+[32m+[m[32m        <dependency>[m
+[32m+[m[32m            <groupId>org.apache.commons</groupId>[m
+[32m+[m[32m            <artifactId>commons-pool2</artifactId>[m
+[32m+[m[32m        </dependency>[m
+[32m+[m
+         <dependency>[m
+             <groupId>org.springframework.boot</groupId>[m
+             <artifactId>spring-boot-starter-test</artifactId>[m
+[1mdiff --git a/src/main/java/com/demo/helloworld/HelloWorldApplication.java b/src/main/java/com/demo/helloworld/HelloWorldApplication.java[m
+[1mindex 298ac28..17da9f5 100644[m
+[1m--- a/src/main/java/com/demo/helloworld/HelloWorldApplication.java[m
+[1m+++ b/src/main/java/com/demo/helloworld/HelloWorldApplication.java[m
+[36m@@ -160,6 +160,6 @@[m [mclass UserController {[m
+ class HelloAPI {[m
+     @GetMapping("/hello")[m
+     public String hello() {[m
+[31m-        return "我成功了，这是在 my-feature 分支上改的";[m
+[32m+[m[32m        return "我成功了，测试 git diff 命令";[m
+     }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/java/com/demo/helloworld/RedisConfig.java b/src/main/java/com/demo/helloworld/RedisConfig.java[m
+[1mindex 127f2b5..57e336b 100644[m
+[1m--- a/src/main/java/com/demo/helloworld/RedisConfig.java[m
+[1m+++ b/src/main/java/com/demo/helloworld/RedisConfig.java[m
+[36m@@ -3,13 +3,10 @@[m [mpackage com.demo.helloworld;[m
+ import org.springframework.context.annotation.Bean;[m
+ import org.springframework.context.annotation.Configuration;[m
+ import org.springframework.data.redis.connection.RedisStandaloneConfiguration;[m
+[31m-import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;[m
+ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;[m
+ import org.springframework.data.redis.core.RedisTemplate;[m
+ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;[m
+ import org.springframework.data.redis.serializer.StringRedisSerializer;[m
+[31m-import io.lettuce.core.ClientOptions;[m
+[31m-import io.lettuce.core.protocol.ProtocolVersion;[m
+ [m
+ @Configuration[m
+ public class RedisConfig {[m
+[36m@@ -19,15 +16,8 @@[m [mpublic class RedisConfig {[m
+         RedisStandaloneConfiguration config = new RedisStandaloneConfiguration();[m
+         config.setHostName("localhost");[m
+         config.setPort(6379);[m
+[31m-        config.setPassword("123456");  // 设置密码[m
+[31m-[m
+[31m-        LettuceClientConfiguration clientConfig = LettuceClientConfiguration.builder()[m
+[31m-                .clientOptions(ClientOptions.builder()[m
+[31m-                        .protocolVersion(ProtocolVersion.RESP2)  // 强制用 RESP2 协议[m
+[31m-                        .build())[m
+[31m-                .build();[m
+[31m-[m
+[31m-        return new LettuceConnectionFactory(config, clientConfig);[m
+[32m+[m[32m        config.setPassword("123456");[m
+[32m+[m[32m        return new LettuceConnectionFactory(config);[m
+     }[m
+ [m
+     @Bean[m
+[1mdiff --git a/src/main/resources/application.properties b/src/main/resources/application.properties[m
+[1mindex a203039..af530e5 100644[m
+[1m--- a/src/main/resources/application.properties[m
+[1m+++ b/src/main/resources/application.properties[m
+[36m@@ -6,6 +6,6 @@[m [mspring.datasource.url=jdbc:mysql://localhost:3306/test?useSSL=false&serverTimezo[m
+ spring.datasource.username=root[m
+ spring.datasource.password=123456[m
+ [m
+[31m-# Redis ???Spring Boot 4.0.6 ??????[m
+[32m+[m[32m# Redis ??[m
+ spring.data.redis.host=localhost[m
+ spring.data.redis.port=6379[m
+\ No newline at end of file[m
