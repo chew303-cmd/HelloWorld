@@ -25,19 +25,27 @@ class UserController {
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
 
+    // 登录接口
+    @PostMapping("/login")
+    public String login(@RequestParam String username, @RequestParam String password) {
+        if ("admin".equals(username) && "123456".equals(password)) {
+            String token = JwtUtil.generateToken(username);
+            return "登录成功，token: " + token;
+        }
+        return "用户名或密码错误";
+    }
+
     // 1. 根据 ID 查询单个用户（带 Redis 缓存）
     @GetMapping("/user/{id}")
     public User getUserById(@PathVariable int id) {
         String cacheKey = "user:" + id;
 
-        // 先从 Redis 取
         User user = (User) redisTemplate.opsForValue().get(cacheKey);
         if (user != null) {
             System.out.println("从 Redis 缓存读取用户 " + id);
             return user;
         }
 
-        // Redis 没有，查 MySQL
         System.out.println("从 MySQL 查询用户 " + id);
         String sql = "SELECT * FROM user WHERE id = ?";
         user = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
@@ -48,7 +56,6 @@ class UserController {
             return u;
         }, id);
 
-        // 存到 Redis
         if (user != null) {
             redisTemplate.opsForValue().set(cacheKey, user);
             System.out.println("用户 " + id + " 已存入 Redis");
@@ -62,7 +69,6 @@ class UserController {
     public List<User> getUsers() {
         System.out.println("========== 1. 进入 getUsers ==========");
 
-        // 先从 Redis 取
         List<User> userList = (List<User>) redisTemplate.opsForValue().get("userList");
         System.out.println("========== 2. Redis 查询完成 ==========");
 
@@ -71,7 +77,6 @@ class UserController {
             return userList;
         }
 
-        // Redis 没有，查 MySQL
         System.out.println("========== 4. Redis 无数据，查 MySQL ==========");
         String sql = "SELECT * FROM user";
         userList = jdbcTemplate.query(sql, (rs, rowNum) -> {
@@ -83,7 +88,6 @@ class UserController {
         });
         System.out.println("========== 5. MySQL 查到 " + userList.size() + " 条 ==========");
 
-        // 存到 Redis
         redisTemplate.opsForValue().set("userList", userList);
         System.out.println("========== 6. 已存入 Redis ==========");
 
@@ -95,14 +99,12 @@ class UserController {
     public List<User> getUsersByAge(@RequestParam int minAge) {
         String cacheKey = "users:age:" + minAge;
 
-        // 先从 Redis 取
         List<User> userList = (List<User>) redisTemplate.opsForValue().get(cacheKey);
         if (userList != null) {
             System.out.println("从 Redis 缓存读取年龄 > " + minAge + " 的用户");
             return userList;
         }
 
-        // Redis 没有，查 MySQL
         System.out.println("从 MySQL 查询年龄 > " + minAge + " 的用户");
         String sql = "SELECT * FROM user WHERE age > ?";
         userList = jdbcTemplate.query(sql, (rs, rowNum) -> {
@@ -113,7 +115,6 @@ class UserController {
             return user;
         }, minAge);
 
-        // 存到 Redis
         redisTemplate.opsForValue().set(cacheKey, userList);
         System.out.println("年龄 > " + minAge + " 的用户列表已存入 Redis");
 
@@ -125,7 +126,6 @@ class UserController {
     public String addUser(@RequestParam String name, @RequestParam int age) {
         String sql = "INSERT INTO user (name, age) VALUES (?, ?)";
         jdbcTemplate.update(sql, name, age);
-        // 清空相关缓存
         redisTemplate.delete("userList");
         System.out.println("========== 添加用户，清空 Redis 缓存 ==========");
         return "添加成功";
@@ -136,7 +136,6 @@ class UserController {
     public String updateUser(@PathVariable int id, @RequestParam String name, @RequestParam int age) {
         String sql = "UPDATE user SET name = ?, age = ? WHERE id = ?";
         jdbcTemplate.update(sql, name, age, id);
-        // 清空相关缓存
         redisTemplate.delete("userList");
         redisTemplate.delete("user:" + id);
         System.out.println("========== 修改用户 " + id + "，清空缓存 ==========");
@@ -148,7 +147,6 @@ class UserController {
     public String deleteUser(@PathVariable int id) {
         String sql = "DELETE FROM user WHERE id = ?";
         jdbcTemplate.update(sql, id);
-        // 清空相关缓存
         redisTemplate.delete("userList");
         redisTemplate.delete("user:" + id);
         System.out.println("========== 删除用户 " + id + "，清空缓存 ==========");
@@ -162,6 +160,7 @@ class HelloAPI {
     public String hello() {
         return "我成功了 - 来自 my-feature 分支";
     }
+
     @GetMapping("/info")
     public String info() {
         return "这是 my-feature 分支上的新接口";
