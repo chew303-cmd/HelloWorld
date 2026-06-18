@@ -130,15 +130,15 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
             });
-            const text = await res.text();
-            if (text.startsWith('登录成功，token:')) {
-                token = text.replace('登录成功，token:', '').trim();
+            const result = await res.json();
+            if (result.code === 200) {
+                token = result.data.replace('登录成功，token:', '').trim();
                 msg.textContent = '✅ 登录成功';
                 msg.style.color = '#2e7d32';
                 dataArea.style.display = 'block';
                 loadUsers();
             } else {
-                msg.textContent = '❌ ' + text;
+                msg.textContent = '❌ ' + result.message;
                 msg.style.color = '#c0392b';
             }
         } catch (e) {
@@ -148,14 +148,23 @@
     });
 
     async function loadUsers() {
-        const res = await fetch(`${API}/users`, {
-            headers: { 'Authorization': token }
-        });
-        const users = await res.json();
-        if (Array.isArray(users)) {
-            tableBody.innerHTML = users.map(u =>
-                `<tr><td>${u.id}</td><td>${u.name || ''}</td><td>${u.age ?? ''}</td></tr>`
-            ).join('');
+        try {
+            const res = await fetch(`${API}/users`, {
+                headers: { 'Authorization': token }
+            });
+            const result = await res.json();
+            if (result.code === 200) {
+                const users = result.data;
+                if (Array.isArray(users)) {
+                    tableBody.innerHTML = users.map(u =>
+                        `<tr><td>${u.id}</td><td>${u.name || ''}</td><td>${u.age ?? ''}</td></tr>`
+                    ).join('');
+                }
+            } else {
+                msg.textContent = '❌ 加载数据失败: ' + result.message;
+            }
+        } catch (e) {
+            msg.textContent = '❌ 加载数据失败';
         }
     }
 

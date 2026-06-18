@@ -51,23 +51,23 @@ public class HelloWorldApplication implements WebMvcConfigurer {
 
         // 登录接口
         @PostMapping("/login")
-        public String login(@RequestParam String username, @RequestParam String password) {
+        public Result<String> login(@RequestParam String username, @RequestParam String password) {
             if ("admin".equals(username) && "123456".equals(password)) {
                 String token = JwtUtil.generateToken(username);
-                return "登录成功，token: " + token;
+                return Result.success("登录成功，token: " + token);
             }
-            return "用户名或密码错误";
+            return Result.error("用户名或密码错误");
         }
 
         // 1. 根据 ID 查询单个用户（带 Redis 缓存）
         @GetMapping("/user/{id}")
-        public User getUserById(@PathVariable int id) {
+        public Result<User> getUserById(@PathVariable int id) {
             String cacheKey = "user:" + id;
 
             User user = (User) redisTemplate.opsForValue().get(cacheKey);
             if (user != null) {
                 System.out.println("从 Redis 缓存读取用户 " + id);
-                return user;
+                return Result.success(user);
             }
 
             System.out.println("从 MySQL 查询用户 " + id);
@@ -85,12 +85,12 @@ public class HelloWorldApplication implements WebMvcConfigurer {
                 System.out.println("用户 " + id + " 已存入 Redis");
             }
 
-            return user;
+            return Result.success(user);
         }
 
         // 2. 查询所有用户（带 Redis 缓存）
         @GetMapping("/users")
-        public List<User> getUsers() {
+        public Result<List<User>> getUsers() {
             System.out.println("========== 1. 进入 getUsers ==========");
 
             List<User> userList = (List<User>) redisTemplate.opsForValue().get("userList");
@@ -98,7 +98,7 @@ public class HelloWorldApplication implements WebMvcConfigurer {
 
             if (userList != null) {
                 System.out.println("========== 3. Redis 有数据，直接返回 ==========");
-                return userList;
+                return Result.success(userList);
             }
 
             System.out.println("========== 4. Redis 无数据，查 MySQL ==========");
@@ -115,18 +115,18 @@ public class HelloWorldApplication implements WebMvcConfigurer {
             redisTemplate.opsForValue().set("userList", userList);
             System.out.println("========== 6. 已存入 Redis ==========");
 
-            return userList;
+            return Result.success(userList);
         }
 
         // 3. 条件查询：年龄大于指定值（带 Redis 缓存）
         @GetMapping("/users/age")
-        public List<User> getUsersByAge(@RequestParam int minAge) {
+        public Result<List<User>> getUsersByAge(@RequestParam int minAge) {
             String cacheKey = "users:age:" + minAge;
 
             List<User> userList = (List<User>) redisTemplate.opsForValue().get(cacheKey);
             if (userList != null) {
                 System.out.println("从 Redis 缓存读取年龄 > " + minAge + " 的用户");
-                return userList;
+                return Result.success(userList);
             }
 
             System.out.println("从 MySQL 查询年龄 > " + minAge + " 的用户");
@@ -142,52 +142,52 @@ public class HelloWorldApplication implements WebMvcConfigurer {
             redisTemplate.opsForValue().set(cacheKey, userList);
             System.out.println("年龄 > " + minAge + " 的用户列表已存入 Redis");
 
-            return userList;
+            return Result.success(userList);
         }
 
         // 4. 添加用户
         @PostMapping("/user")
-        public String addUser(@RequestParam String name, @RequestParam int age) {
+        public Result<String> addUser(@RequestParam String name, @RequestParam int age) {
             String sql = "INSERT INTO user (name, age) VALUES (?, ?)";
             jdbcTemplate.update(sql, name, age);
             redisTemplate.delete("userList");
             System.out.println("========== 添加用户，清空 Redis 缓存 ==========");
-            return "添加成功";
+            return Result.success("添加成功");
         }
 
         // 5. 修改用户
         @PutMapping("/user/{id}")
-        public String updateUser(@PathVariable int id, @RequestParam String name, @RequestParam int age) {
+        public Result<String> updateUser(@PathVariable int id, @RequestParam String name, @RequestParam int age) {
             String sql = "UPDATE user SET name = ?, age = ? WHERE id = ?";
             jdbcTemplate.update(sql, name, age, id);
             redisTemplate.delete("userList");
             redisTemplate.delete("user:" + id);
             System.out.println("========== 修改用户 " + id + "，清空缓存 ==========");
-            return "修改成功";
+            return Result.success("修改成功");
         }
 
         // 6. 删除用户
         @DeleteMapping("/user/{id}")
-        public String deleteUser(@PathVariable int id) {
+        public Result<String> deleteUser(@PathVariable int id) {
             String sql = "DELETE FROM user WHERE id = ?";
             jdbcTemplate.update(sql, id);
             redisTemplate.delete("userList");
             redisTemplate.delete("user:" + id);
             System.out.println("========== 删除用户 " + id + "，清空缓存 ==========");
-            return "删除成功";
+            return Result.success("删除成功");
         }
     }
 
     @RestController
     class HelloAPI {
         @GetMapping("/hello")
-        public String hello() {
-            return "我成功了 - 来自 my-feature 分支";
+        public Result<String> hello() {
+            return Result.success("我成功了 - 来自 my-feature 分支");
         }
 
         @GetMapping("/info")
-        public String info() {
-            return "这是 my-feature 分支上的新接口";
+        public Result<String> info() {
+            return Result.success("这是 my-feature 分支上的新接口");
         }
     }
 }
