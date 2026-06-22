@@ -56,7 +56,7 @@ public class HelloWorldApplication implements WebMvcConfigurer {
                 String token = JwtUtil.generateToken(username);
                 return Result.success("登录成功，token: " + token);
             }
-            return Result.error("用户名或密码错误");
+            throw new BusinessException(500, "用户名或密码错误");
         }
 
         // 1. 根据 ID 查询单个用户（带 Redis 缓存）

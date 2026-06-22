@@ -22,8 +22,8 @@ public class JwtInterceptor implements HandlerInterceptor {
         String token = request.getHeader("Authorization");
         if (token == null || token.isEmpty()) {
             response.setStatus(401);
-            response.setContentType("text/plain;charset=UTF-8");
-            response.getWriter().write("请先登录");
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":401,\"message\":\"请先登录\",\"data\":null}");
             return false;
         }
 
@@ -33,8 +33,8 @@ public class JwtInterceptor implements HandlerInterceptor {
             return true;
         } catch (Exception e) {
             response.setStatus(401);
-            response.setContentType("text/plain;charset=UTF-8");
-            response.getWriter().write("token 无效或已过期");
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":401,\"message\":\"token 无效或已过期\",\"data\":null}");
             return false;
         }
     }
